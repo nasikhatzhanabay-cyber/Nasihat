@@ -137,84 +137,130 @@ SKIN, SKIN_D = (0.98, 0.83, 0.71), (0.91, 0.69, 0.57)
 HAIR, HAIR_L = (0.16, 0.10, 0.08), (0.30, 0.20, 0.16)
 
 def girl(t, m, nod, blink):
+    """Өзіміз ойлап тапқан сәнді қыз: ұзын толқынды шаш, макияж, алтын сырға."""
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, GW, GH); c = cairo.Context(s)
-    br = 1 + 0.008 * math.sin(t * 2.2)                         # тыныс
-    # дене (қара футболка)
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND)
+    SK, SKD, SKL = (0.99, 0.86, 0.76), (0.90, 0.68, 0.58), (1.0, 0.93, 0.86)
+    HR, HRD, HRL = (0.30, 0.17, 0.10), (0.17, 0.09, 0.05), (0.55, 0.34, 0.19)
+    TOP, TOPD = (0.96, 0.55, 0.72), (0.82, 0.36, 0.56)
+    GOLD = (0.95, 0.76, 0.33)
+    ang = math.radians(2.0 * math.sin(t * 1.3) + 3.0 * nod * math.sin(t * 7.5))
+    dy = -5 * nod * (0.5 + 0.5 * math.sin(t * 7.5))
+    def head_tf():
+        c.translate(300, 640); c.rotate(ang); c.translate(0, dy); c.translate(-300, -640)
+    br = 1 + 0.008 * math.sin(t * 2.2)
+    # 1) артқы ұзын шаш
+    c.save(); head_tf()
+    c.move_to(300, 120)
+    c.curve_to(430, 115, 520, 220, 515, 380); c.curve_to(512, 470, 545, 540, 535, 620)
+    c.curve_to(528, 690, 565, 760, 540, 840); c.line_to(60, 840)
+    c.curve_to(35, 760, 72, 690, 65, 620); c.curve_to(55, 540, 88, 470, 85, 380)
+    c.curve_to(80, 220, 170, 115, 300, 120); c.close_path()
+    g = cairo.LinearGradient(0, 120, 0, 840); g.add_color_stop_rgb(0, *HR); g.add_color_stop_rgb(1, *HRD); c.set_source(g); c.fill()
+    c.restore()
+    # 2) дене: кеуде, мойын, топ, алқа
     c.save(); c.translate(300, 980); c.scale(1, br); c.translate(-300, -980)
-    c.move_to(40, 980); c.curve_to(40, 790, 120, 700, 230, 690); c.line_to(370, 690); c.curve_to(480, 700, 560, 790, 560, 980); c.close_path()
-    g = cairo.LinearGradient(0, 690, 0, 980); g.add_color_stop_rgb(0, .14, .13, .16); g.add_color_stop_rgb(1, .07, .07, .08); c.set_source(g); c.fill()
-    c.move_to(150, 880); c.curve_to(160, 820, 170, 790, 175, 760); c.set_source_rgba(1, 1, 1, .06); c.set_line_width(3); c.stroke()
-    # мойын
-    c.move_to(255, 500); c.line_to(345, 500); c.line_to(355, 700); c.curve_to(330, 740, 270, 740, 245, 700); c.close_path(); c.set_source_rgb(*SKIN_D); c.fill()
-    c.move_to(245, 698); c.curve_to(270, 735, 330, 735, 355, 698); c.line_to(355, 712); c.curve_to(330, 752, 270, 752, 245, 712); c.close_path()
-    c.set_source_rgb(.14, .13, .16); c.fill()   # жаға
+    c.move_to(30, 980); c.curve_to(35, 800, 110, 720, 220, 700); c.line_to(380, 700); c.curve_to(490, 720, 565, 800, 570, 980); c.close_path()
+    c.set_source_rgb(*SK); c.fill()
+    c.move_to(258, 480); c.line_to(342, 480); c.curve_to(345, 600, 352, 680, 372, 712); c.line_to(228, 712); c.curve_to(248, 680, 255, 600, 258, 480); c.close_path()
+    g = cairo.LinearGradient(0, 480, 0, 712); g.add_color_stop_rgb(0, *SKD); g.add_color_stop_rgb(.35, *SK); g.add_color_stop_rgb(1, *SK); c.set_source(g); c.fill()
+    # топ (сопақ мойынды)
+    c.move_to(26, 980); c.curve_to(30, 800, 105, 718, 190, 704); c.curve_to(215, 790, 385, 790, 410, 704)
+    c.curve_to(495, 718, 570, 800, 574, 980); c.close_path()
+    g = cairo.LinearGradient(0, 745, 0, 980); g.add_color_stop_rgb(0, *TOP); g.add_color_stop_rgb(1, *TOPD); c.set_source(g); c.fill()
+    c.move_to(190, 704); c.curve_to(215, 790, 385, 790, 410, 704); c.set_source_rgba(1, 1, 1, .35); c.set_line_width(4); c.stroke()
+    # алқа
+    c.move_to(240, 712); c.curve_to(260, 760, 340, 760, 360, 712); c.set_source_rgb(*GOLD); c.set_line_width(3); c.stroke()
+    c.arc(300, 757, 9, 0, 2 * math.pi); c.set_source_rgb(*GOLD); c.fill()
+    c.arc(297, 754, 3, 0, 2 * math.pi); c.set_source_rgba(1, 1, 1, .8); c.fill()
     c.restore()
-    # бас (айналу нүктесі — мойын)
-    ang = math.radians(2.2 * math.sin(t * 1.3) + 3.5 * nod * math.sin(t * 7.5))
-    c.save(); c.translate(300, 620); c.rotate(ang); c.translate(0, -6 * nod * (0.5 + 0.5 * math.sin(t * 7.5))); c.translate(-300, -620)
-    # артқы шаш
-    c.move_to(132, 400); c.curve_to(112, 230, 195, 128, 300, 128); c.curve_to(405, 128, 488, 230, 468, 400)
-    c.curve_to(462, 450, 440, 470, 420, 470); c.line_to(180, 470); c.curve_to(160, 470, 138, 450, 132, 400); c.close_path()
-    c.set_source_rgb(*HAIR); c.fill()
-    # шаш түйіні
-    c.arc(300, 112, 62, 0, 2 * math.pi); c.set_source_rgb(*HAIR); c.fill()
-    c.arc(285, 98, 26, 3.4, 4.6); c.set_source_rgba(*HAIR_L, .9); c.set_line_width(7); c.stroke()
-    # құлақ
-    for ex, sg in [(152, -1), (448, 1)]:
-        c.save(); c.translate(ex, 390); c.scale(.55, 1); c.arc(0, 0, 34, 0, 2 * math.pi); c.restore(); c.set_source_rgb(*SKIN_D); c.fill()
-    # бет
-    c.move_to(300, 190); c.curve_to(410, 190, 455, 270, 452, 380); c.curve_to(450, 480, 390, 575, 300, 585)
-    c.curve_to(210, 575, 150, 480, 148, 380); c.curve_to(145, 270, 190, 190, 300, 190); c.close_path()
-    g = cairo.RadialGradient(290, 360, 40, 300, 390, 260); g.add_color_stop_rgb(0, *SKIN); g.add_color_stop_rgb(1, *SKIN_D); c.set_source(g); c.fill()
-    # шаш алды (ортадан айрылған, артқа таралған)
-    c.move_to(300, 160); c.curve_to(220, 160, 160, 210, 150, 330); c.curve_to(170, 260, 230, 215, 300, 205); c.close_path()
-    c.move_to(300, 160); c.curve_to(380, 160, 440, 210, 450, 330); c.curve_to(430, 260, 370, 215, 300, 205); c.close_path()
-    c.set_source_rgb(*HAIR); c.fill()
-    c.move_to(300, 150); c.curve_to(240, 140, 175, 175, 150, 330); c.curve_to(180, 230, 240, 190, 300, 205); c.close_path(); c.set_source_rgb(*HAIR); c.fill()
-    c.move_to(300, 150); c.curve_to(360, 140, 425, 175, 450, 330); c.curve_to(420, 230, 360, 190, 300, 205); c.close_path(); c.set_source_rgb(*HAIR); c.fill()
-    for xo in (-60, 60):
-        c.move_to(300 + xo * .2, 175); c.curve_to(300 + xo * .8, 178, 300 + xo * 1.6, 200, 300 + xo * 2.2, 250)
-        c.set_source_rgba(*HAIR_L, .8); c.set_line_width(4); c.stroke()
-    # қас
-    for ex, sg in [(232, -1), (368, 1)]:
-        c.move_to(ex - 42 * sg, 318); c.curve_to(ex - 15 * sg, 300 - 4 * m, ex + 20 * sg, 300 - 4 * m, ex + 44 * sg, 312)
-        c.set_source_rgb(*HAIR); c.set_line_width(9); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
-    # көз
-    for ex, sg in [(232, -1), (368, 1)]:
+    # 3) бас
+    c.save(); head_tf()
+    # құлақ + сырға
+    for ex, sg in [(150, -1), (450, 1)]:
+        c.save(); c.translate(ex, 385); c.scale(.5, 1); c.arc(0, 0, 32, 0, 2 * math.pi); c.restore(); c.set_source_rgb(*SKD); c.fill()
+    sw = 0.08 * math.sin(t * 3)
+    for ex in (147, 453):
+        c.save(); c.translate(ex, 418); c.rotate(sw)
+        c.arc(0, 30, 28, 0, 2 * math.pi); c.set_source_rgb(*GOLD); c.set_line_width(6); c.stroke()
+        c.arc(-8, 6, 5, 3.6, 5.2); c.set_source_rgba(1, 1, 1, .7); c.set_line_width(2.5); c.stroke()
+        c.restore()
+    # бет (иегі сүйір)
+    c.move_to(300, 195); c.curve_to(400, 195, 450, 265, 450, 360); c.curve_to(450, 440, 425, 500, 385, 545)
+    c.curve_to(355, 575, 330, 590, 300, 592); c.curve_to(270, 590, 245, 575, 215, 545)
+    c.curve_to(175, 500, 150, 440, 150, 360); c.curve_to(150, 265, 200, 195, 300, 195); c.close_path()
+    g = cairo.RadialGradient(300, 350, 30, 300, 400, 250); g.add_color_stop_rgb(0, *SKL); g.add_color_stop_rgb(.55, *SK); g.add_color_stop_rgb(1, *SKD)
+    c.set_source(g); c.fill()
+    # қас (иілген)
+    for ex, sg in [(235, -1), (365, 1)]:
+        lift = 5 * m
+        c.move_to(ex + 46 * sg * -1, 322); c.curve_to(ex - 20 * sg, 296 - lift, ex + 18 * sg, 290 - lift, ex + 50 * sg, 308)
+        c.set_source_rgb(*HRD); c.set_line_width(7); c.stroke()
+    # көз (қабақ бояуы, қара сызық, кірпік)
+    for ex, sg in [(235, -1), (365, 1)]:
+        g = cairo.RadialGradient(ex + 6 * sg, 352, 4, ex + 6 * sg, 352, 60); g.add_color_stop_rgba(0, .85, .45, .62, .55); g.add_color_stop_rgba(1, .85, .45, .62, 0)
+        c.set_source(g); c.arc(ex + 6 * sg, 352, 60, 0, 2 * math.pi); c.fill()
         op = max(0.06, 1 - blink)
-        c.save(); c.translate(ex, 372); c.scale(1, op)
-        c.move_to(-40, 0); c.curve_to(-22, -30, 22, -32, 42, -2); c.curve_to(22, 22, -22, 22, -40, 0); c.close_path()
+        c.save(); c.translate(ex, 372); c.scale(sg * -1, 1)    # сыртқы бұрыш сыртқа
+        c.save(); c.scale(1, op)
+        c.move_to(40, 2); c.curve_to(22, -28, -20, -30, -40, -2); c.curve_to(-20, 20, 20, 20, 40, 2); c.close_path()
         c.set_source_rgb(1, 1, 1); c.fill_preserve(); c.save(); c.clip()
-        lx = 3 * math.sin(t * .7)
-        c.arc(lx, 0, 21, 0, 2 * math.pi); c.set_source_rgb(.30, .18, .10); c.fill()
-        c.arc(lx, 0, 11, 0, 2 * math.pi); c.set_source_rgb(.05, .03, .02); c.fill()
-        c.arc(lx + 7, -8, 6, 0, 2 * math.pi); c.set_source_rgb(1, 1, 1); c.fill()
+        lx = 2.5 * math.sin(t * .7) * sg * -1
+        g = cairo.RadialGradient(lx, -2, 3, lx, -2, 22); g.add_color_stop_rgb(0, .55, .34, .18); g.add_color_stop_rgb(1, .22, .12, .06)
+        c.set_source(g); c.arc(lx, -2, 21, 0, 2 * math.pi); c.fill()
+        c.arc(lx, -2, 10, 0, 2 * math.pi); c.set_source_rgb(.04, .02, .02); c.fill()
+        c.arc(lx - 7, -10, 6, 0, 2 * math.pi); c.set_source_rgb(1, 1, 1); c.fill()
+        c.arc(lx + 8, 6, 2.5, 0, 2 * math.pi); c.fill()
+        c.restore(); c.restore()
+        # қара сызық + қанат
+        yo = 26 * (1 - op)
+        c.move_to(44, -4 + yo * .3); c.curve_to(24, -30 + yo, -20, -32 + yo, -42, -2)
+        c.set_source_rgb(.05, .03, .04); c.set_line_width(6); c.stroke()
+        c.move_to(-40, -4); c.line_to(-60, -16); c.set_line_width(5); c.stroke()
+        for k in range(5):
+            bx = -38 + k * 9; by = -24 + abs(k - 1) * 2 + yo
+            c.move_to(bx * .9, by * .95 - 2); c.line_to(bx * 1.25 - 8, by - 16); c.set_line_width(3.5); c.stroke()
+        if op > .3:
+            c.move_to(-36, 10); c.curve_to(-15, 22, 15, 22, 38, 8); c.set_source_rgba(.4, .25, .25, .5); c.set_line_width(2.5); c.stroke()
         c.restore()
-        c.move_to(-44, 2); c.curve_to(-24, -32, 22, -34, 46, -4); c.set_source_rgb(.06, .04, .04); c.set_line_width(6); c.stroke()
-        for k in range(3):   # кірпік
-            bx = (14 + k * 11) * sg; c.move_to(bx, -24 + k * 6); c.line_to(bx + 9 * sg, -34 + k * 7); c.set_line_width(4); c.stroke()
-        c.restore()
-        if blink > .85:
-            c.move_to(ex - 42, 374); c.curve_to(ex - 20, 386, ex + 20, 386, ex + 42, 374); c.set_source_rgb(.06, .04, .04); c.set_line_width(5); c.stroke()
-    # ұялшақ қызару
-    for ex in (205, 395):
-        g = cairo.RadialGradient(ex, 448, 4, ex, 448, 44); g.add_color_stop_rgba(0, 1, .45, .5, .45); g.add_color_stop_rgba(1, 1, .45, .5, 0)
-        c.set_source(g); c.arc(ex, 448, 44, 0, 2 * math.pi); c.fill()
+    # қызару
+    for ex in (200, 400):
+        g = cairo.RadialGradient(ex, 450, 4, ex, 450, 50); g.add_color_stop_rgba(0, 1, .5, .55, .40); g.add_color_stop_rgba(1, 1, .5, .55, 0)
+        c.set_source(g); c.arc(ex, 450, 50, 0, 2 * math.pi); c.fill()
     # мұрын
-    c.move_to(302, 400); c.curve_to(306, 430, 312, 442, 296, 450); c.set_source_rgba(.75, .5, .4, .9); c.set_line_width(4); c.stroke()
+    c.move_to(292, 455); c.curve_to(300, 463, 308, 463, 316, 455); c.set_source_rgba(.72, .48, .40, .9); c.set_line_width(3.5); c.stroke()
+    c.move_to(300, 400); c.line_to(302, 440); c.set_source_rgba(1, 1, 1, .45); c.set_line_width(5); c.stroke()
     # ерін
-    mw, mh = 64 - 10 * m, 6 + 40 * m
-    c.save(); c.translate(300, 505)
+    LIP, LIPD = (0.86, 0.33, 0.45), (0.62, 0.16, 0.28)
+    c.save(); c.translate(300, 515)
     if m < 0.08:
-        c.move_to(-34, -4); c.curve_to(-12, 12, 12, 12, 34, -4); c.set_source_rgb(.78, .30, .36); c.set_line_width(7); c.stroke()
+        c.move_to(-40, 0); c.curve_to(-22, -16, -8, -14, 0, -8); c.curve_to(8, -14, 22, -16, 40, 0)
+        c.curve_to(20, 22, -20, 22, -40, 0); c.close_path(); c.set_source_rgb(*LIP); c.fill()
+        c.move_to(-38, 0); c.curve_to(-12, 6, 12, 6, 38, 0); c.set_source_rgb(*LIPD); c.set_line_width(3); c.stroke()
+        c.save(); c.translate(-8, 10); c.scale(1.8, .7); c.arc(0, 0, 6, 0, 2 * math.pi); c.restore(); c.set_source_rgba(1, 1, 1, .55); c.fill()
     else:
-        c.move_to(-mw / 2, 0); c.curve_to(-mw / 3, -mh * .55, mw / 3, -mh * .55, mw / 2, 0)
+        mw, mh = 74 - 12 * m, 8 + 36 * m
+        c.move_to(-mw / 2, 0); c.curve_to(-mw / 3, -mh * .5, mw / 3, -mh * .5, mw / 2, 0)
         c.curve_to(mw / 3, mh, -mw / 3, mh, -mw / 2, 0); c.close_path()
-        c.set_source_rgb(.45, .09, .14); c.fill_preserve(); c.save(); c.clip()
-        c.rectangle(-mw / 2, -mh * .5, mw, 9); c.set_source_rgb(1, 1, 1); c.fill()                       # тіс
-        c.arc(0, mh * .62, mw * .32, 0, 2 * math.pi); c.set_source_rgb(.92, .45, .5); c.fill()           # тіл
-        c.restore(); c.set_source_rgb(.85, .38, .44); c.set_line_width(6); c.stroke()
+        c.set_source_rgb(.36, .07, .12); c.fill_preserve(); c.save(); c.clip()
+        c.rectangle(-mw / 2, -mh * .45, mw, 8); c.set_source_rgb(1, 1, 1); c.fill()
+        c.arc(0, mh * .7, mw * .3, 0, 2 * math.pi); c.set_source_rgb(.9, .42, .48); c.fill()
+        c.restore()
+        c.set_source_rgb(*LIP); c.set_line_width(9); c.stroke()
+        c.save(); c.translate(-6, mh * .78); c.scale(1.6, .6); c.arc(0, 0, 5, 0, 2 * math.pi); c.restore(); c.set_source_rgba(1, 1, 1, .5); c.fill()
     c.restore()
+    # алдыңғы шаш: бүйірден айрылған, бір жағы иыққа түседі
+    c.move_to(330, 150); c.curve_to(230, 140, 150, 200, 138, 330)
+    c.curve_to(128, 420, 150, 480, 128, 560); c.curve_to(108, 640, 150, 700, 120, 790)
+    c.curve_to(165, 730, 150, 660, 175, 600); c.curve_to(195, 540, 168, 460, 178, 380)
+    c.curve_to(190, 290, 240, 240, 330, 222); c.close_path()
+    g = cairo.LinearGradient(130, 150, 220, 790); g.add_color_stop_rgb(0, *HR); g.add_color_stop_rgb(.6, *HR); g.add_color_stop_rgb(1, *HRD); c.set_source(g); c.fill()
+    c.move_to(330, 150); c.curve_to(410, 150, 462, 220, 462, 330); c.curve_to(460, 300, 420, 238, 330, 222); c.close_path()
+    c.set_source_rgb(*HR); c.fill()
+    for k, (x0, y0) in enumerate([(300, 160), (270, 166)]):   # жылтыр жолақтар (тек шаш үстінде)
+        c.move_to(x0, y0); c.curve_to(x0 - 60, y0 + 8, x0 - 110, y0 + 40, x0 - 135, y0 + 110)
+        c.set_source_rgba(*HRL, .6); c.set_line_width(4 - k); c.stroke()
+    c.move_to(150, 470); c.curve_to(140, 540, 160, 600, 140, 680); c.set_source_rgba(*HRL, .55); c.set_line_width(4); c.stroke()
     c.restore()
     s.flush()
     return surf_to_np(s)
